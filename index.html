@@ -2,150 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TWM Pacing Report - March 2026</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TWM Pacing Report</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;padding:20px}
-h1{text-align:center;font-size:1.8rem;margin-bottom:4px;color:#f8fafc}
-.subtitle{text-align:center;color:#94a3b8;margin-bottom:20px;font-size:0.9rem}
+h1{text-align:center;font-size:1.8rem;margin-bottom:4px;color:#38bdf8}
+.subtitle{text-align:center;color:#94a3b8;margin-bottom:20px;font-size:.9rem}
 .summary{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-.card{background:#1e293b;border-radius:10px;padding:16px 24px;text-align:center;min-width:180px}
-.card .label{font-size:0.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+.card{background:#1e293b;border-radius:10px;padding:16px 24px;text-align:center;min-width:160px;border:1px solid #334155}
+.card .label{font-size:.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
 .card .value{font-size:1.6rem;font-weight:700;margin-top:4px}
-.green{color:#4ade80}.red{color:#f87171}.yellow{color:#fbbf24}.blue{color:#60a5fa}
-table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;margin-bottom:20px;font-size:0.85rem}
-thead{background:#334155}
-th{padding:10px 12px;text-align:left;font-weight:600;color:#cbd5e1;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px}
-td{padding:8px 12px;border-top:1px solid #334155}
-tr:hover{background:#253348}
+.card .value.green{color:#4ade80}.card .value.yellow{color:#facc15}.card .value.red{color:#f87171}.card .value.blue{color:#38bdf8}
+table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden}
+th{background:#334155;padding:10px 12px;text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:#e2e8f0}
+td{padding:10px 12px;border-bottom:1px solid #1e293b;font-size:.85rem}
+tr.account-row{background:#1e293b;cursor:pointer}
+tr.account-row:hover{background:#263348}
+tr.campaign-row{background:#0f172a;font-size:.8rem}
+tr.campaign-row td{padding:6px 12px 6px 32px;color:#94a3b8;border-bottom:1px solid #1a2332}
+.pace-bar{width:100%;height:8px;background:#334155;border-radius:4px;overflow:hidden;min-width:80px}
+.pace-fill{height:100%;border-radius:4px;transition:width .3s}
+.green-fill{background:#4ade80}.yellow-fill{background:#facc15}.red-fill{background:#f87171}
+.arrow{display:inline-block;margin-right:6px;transition:transform .2s;font-size:.7rem}
+.arrow.open{transform:rotate(90deg)}
 .right{text-align:right}
-.pace-bar{width:100px;height:8px;background:#334155;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
-.pace-fill{height:100%;border-radius:4px}
-.status-on{color:#4ade80}.status-over{color:#f87171}.status-under{color:#fbbf24}
-.footer{text-align:center;color:#64748b;font-size:0.75rem;margin-top:16px}
-.expand-btn{cursor:pointer;color:#60a5fa;font-size:0.75rem;margin-left:6px}
-.campaign-row{display:none}
-.campaign-row td{padding-left:32px;font-size:0.8rem;color:#94a3b8}
-.campaign-row.show{display:table-row}
+.pace-cell{display:flex;align-items:center;gap:8px}
+.pace-pct{min-width:50px;text-align:right;font-weight:600}
+.footer{text-align:center;color:#475569;font-size:.7rem;margin-top:20px;padding-top:12px;border-top:1px solid #1e293b}
+@media(max-width:768px){.summary{flex-direction:column;align-items:center}table{font-size:.75rem}td,th{padding:6px 8px}}
 </style>
 </head>
 <body>
 <h1>TWM Pacing Report</h1>
-<div class="subtitle">Google Ads &bull; March 1 &ndash; 11, 2026 &bull; Day 11 of 31 (35.5% through month)</div>
-
-<div class="summary">
-<div class="card"><div class="label">Total MTD Spend</div><div class="value blue" id="totalSpend"></div></div>
-<div class="card"><div class="label">Total Monthly Budget</div><div class="value" style="color:#f8fafc" id="totalBudget"></div></div>
-<div class="card"><div class="label">Overall Pacing</div><div class="value" id="overallPace"></div></div>
-<div class="card"><div class="label">Accounts Tracked</div><div class="value blue" id="totalAccounts"></div></div>
-</div>
-
-<table id="pacingTable">
-<thead>
-<tr><th>Account</th><th class="right">Daily Budget</th><th class="right">Monthly Budget</th><th class="right">MTD Spend</th><th class="right">Expected Spend</th><th>Pacing</th><th>Status</th></tr>
-</thead>
-<tbody></tbody>
+<div class="subtitle">Google Ads &bull; March 1&ndash;11, 2026 &bull; Day 11 of 31</div>
+<div class="summary" id="summary"></div>
+<table>
+<thead><tr><th onclick="sortTable(0)">Account</th><th class="right" onclick="sortTable(1)">Daily Budget</th><th class="right" onclick="sortTable(2)">Mo. Budget</th><th class="right" onclick="sortTable(3)">MTD Spend</th><th class="right" onclick="sortTable(4)">Expected</th><th onclick="sortTable(5)">Pacing</th></tr></thead>
+<tbody id="tbody"></tbody>
 </table>
-
-<div class="footer">Auto-generated by TWM Pacing System &bull; Data pulled from Google Ads via Adzviser &bull; Updated March 11, 2026</div>
-
+<div class="footer">Auto-generated by TWM &bull; Data via Google Ads / Adzviser &bull; Updated March 11, 2026</div>
 <script>
-const DAY=11,DAYS_IN_MONTH=31,EXPECTED_PCT=DAY/DAYS_IN_MONTH;
+const DAY=11,DAYS=31,EP=DAY/DAYS;
 const accounts=[
-{name:"Cordova Flowers",campaigns:[{n:"Cities (TWM)",db:50,c:555.14},{n:"Pensacola (TWM)",db:110,c:1390.35},{n:"Flowers (TWM)",db:30,c:167.65},{n:"PMax (TWM)",db:115,c:1124.07},{n:"Brand (TWM)",db:20,c:25.09}]},
-{name:"CCAD",campaigns:[{n:"YCL_CSW_REG_SU26 #2",db:0,c:56.73}]},
-{name:"All A Bloom",campaigns:[{n:"Brand TWM",db:25,c:200.70},{n:"Cities TWM",db:500,c:4192.87},{n:"Kansas City TWM",db:40,c:457.00},{n:"Flowers TWM",db:50,c:289.35},{n:"PMax-TWM",db:45,c:676.20}]},
-{name:"StairParts",campaigns:[{n:"Starter Campaign",db:11,c:123.62},{n:"Brand (TWM)",db:10,c:99.51},{n:"PMax (TWM)",db:75,c:620.89}]},
-{name:"Polites",campaigns:[{n:"Google Build Remarketing",db:9.46,c:110.12},{n:"Polites Florist Suburbs",db:25.78,c:288.82},{n:"Polites Branded",db:77,c:134.35},{n:"Polites Chester County",db:17.19,c:187.20},{n:"Polites Upper Darby",db:23.63,c:255.91},{n:"Polites Montgomery County",db:15.76,c:157.04},{n:"Polites Philly Zips",db:42.97,c:444.09},{n:"General Polites",db:35,c:383.59},{n:"Pmax (TWM)",db:55,c:531.13},{n:"Polites Suburbs Newtown Sq",db:25.78,c:283.31}]},
-{name:"Bedford Village",campaigns:[{n:"PMax (TWM)",db:120,c:894.88},{n:"Brand (TWM)",db:26,c:2.86},{n:"Flowers (TWM)",db:50,c:125.15},{n:"Bedford NY (TWM)",db:200,c:388.54},{n:"Cities_NY (TWM)",db:150,c:475.87},{n:"Cities_CT (TWM)",db:175,c:197.31},{n:"Cities_USA (TWM)",db:250,c:1754.15},{n:"Dynamic Remarketing (TWM)",db:5,c:47.78}]},
+{name:"Cordova Flowers",campaigns:[{n:"Cities (TWM)",db:50,c:555.14},{n:"Pensacola (TWM)",db:110,c:1390.35},{n:"Flowers (TWM)",db:30,c:167.65},{n:"PMax (TWM)",db:115,c:1130.17},{n:"Brand (TWM)",db:20,c:25.09}]},
 {name:"Blooms in Bunches",campaigns:[{n:"Merrick (TWM)",db:35,c:375.48},{n:"Brand (TWM)",db:5,c:38.98},{n:"Cities & Zips (TWM)",db:25,c:223.79},{n:"PMax",db:15,c:118.03}]},
-{name:"Flowerama",campaigns:[{n:"Brand TWM",db:60,c:677.30},{n:"Cities TWM",db:725,c:4330.19},{n:"Flowers TWM",db:80,c:873.35},{n:"Columbus TWM",db:75,c:873.99},{n:"PMax",db:250,c:3227.28},{n:"Cities USA TWM",db:75,c:641.83}]},
 {name:"Sedalia Dental",campaigns:[{n:"Family Dentistry TWM",db:25,c:184.72},{n:"Dentist Near Me TWM",db:100,c:524.65},{n:"Dentist Groveport TWM",db:80,c:149.91}]},
-{name:"Connectors Only",campaigns:[{n:"Search Campaign_TWM",db:15,c:162.17},{n:"PMax Shopping_TWM",db:100,c:428.77},{n:"Brand_TWM",db:20,c:91.28},{n:"Display Remarketing",db:5,c:42.95},{n:"Shopping Fasteners_TWM",db:10,c:17.29}]},
+{name:"Murrieta VIP Florist",campaigns:[{n:"Cities & Zips (TWM)",db:30,c:164.26},{n:"Murrieta (TWM)",db:25,c:148.06},{n:"PMax (TWM)",db:25,c:267.31}]},
+{name:"Anaheim Hills",campaigns:[{n:"PMax (TWM)",db:40,c:354.32},{n:"Cities & Zips (TWM)",db:15,c:125.09},{n:"Anaheim Hills (TWM)",db:35,c:316.03},{n:"Cities_USA (TWM)",db:5,c:61.81}]},
+{name:"Five Keys",campaigns:[{n:"HOA Management - TWM",db:49,c:346.03},{n:"Conquest - TWM",db:9,c:113.11}]},
+{name:"Pflorist",campaigns:[{n:"Brand (TWM)",db:110,c:907.28},{n:"PMax (TWM)",db:140,c:1567.58},{n:"Cities (TWM)",db:300,c:697.21},{n:"Flowers (TWM)",db:65,c:461.86},{n:"Top Cities (TWM)",db:400,c:1611.94},{n:"Cities USA (TWM)",db:275,c:2581.82}]},
+{name:"Champion Propane",campaigns:[{n:"Branded (TWM)",db:30,c:69.01},{n:"Residential - TWM",db:165,c:1600.28},{n:"Tank Size (10mi.) TWM",db:20,c:4.78}]},
+{name:"Longmont Florist",campaigns:[{n:"Longmont (TWM)",db:180,c:1127.47},{n:"Flowers (TWM)",db:15,c:15.65},{n:"Cities & Zips (TWM)",db:130,c:914.81},{n:"Pmax",db:80,c:284.77},{n:"Branded (TWM)",db:75,c:699.59},{n:"Cities USA (TWM)",db:160,c:1003.57}]},
+{name:"Rockcastle",campaigns:[{n:"Brand TWM",db:75,c:439.46},{n:"Flowers TWM",db:50,c:521.37},{n:"Rochester (TWM)",db:300,c:1397.62},{n:"Cities (TWM)",db:750,c:1543.73},{n:"PMax (TWM)",db:175,c:1343.62},{n:"Cities_USA (TWM)",db:420,c:2873.05},{n:"Dynamic Remarketing (TWM)",db:5,c:59.41}]},
+{name:"JCC",campaigns:[{n:"New Albany (TWM)",db:18,c:126.74},{n:"Worthington (TWM)",db:18,c:124.24}]},
+{name:"Fairfax",campaigns:[{n:"Primary Surrogates (AI Max)",db:440,c:4075.46},{n:"DMV (MD/VA/DC) (AI Max)",db:150,c:1140.98}]},
+{name:"CCAD",campaigns:[{n:"YCL_CSW_REG_SU26 #2",db:0,c:56.73}]},
+{name:"StairParts",campaigns:[{n:"Starter Campaign",db:11,c:123.69},{n:"Brand (TWM)",db:10,c:99.51},{n:"PMax (TWM)",db:75,c:622.12}]},
+{name:"Polites",campaigns:[{n:"Google Build Remarketing",db:9.46,c:110.18},{n:"Polites Florist Suburbs",db:25.78,c:288.82},{n:"Polites Branded",db:77,c:135.46},{n:"Chester County",db:17.19,c:187.2},{n:"Upper Darby",db:23.63,c:255.91},{n:"Montgomery County",db:15.76,c:157.04},{n:"Philly Zips",db:42.97,c:444.09},{n:"General Polites",db:35,c:385.27},{n:"Pmax (TWM)",db:55,c:531.2},{n:"Suburbs Newtown Sq Havertown",db:25.78,c:283.31}]},
+{name:"Bedford Village",campaigns:[{n:"PMax (TWM)",db:120,c:904.73},{n:"Brand (TWM)",db:26,c:2.86},{n:"Flowers (TWM)",db:50,c:125.15},{n:"Bedford NY (TWM)",db:200,c:388.54},{n:"Cities_NY (TWM)",db:150,c:475.87},{n:"Cities_CT (TWM)",db:175,c:197.31},{n:"Cities_USA (TWM)",db:250,c:1754.15},{n:"Dynamic Remarketing (TWM)",db:5,c:47.78}]},
+{name:"Flowerama",campaigns:[{n:"Brand TWM",db:60,c:677.3},{n:"Cities TWM",db:725,c:4341.96},{n:"Flowers TWM",db:80,c:882.24},{n:"Columbus TWM",db:75,c:873.99},{n:"PMax",db:250,c:3242.04},{n:"Cities USA TWM",db:75,c:641.83}]},
+{name:"Connectors Only",campaigns:[{n:"Search Campaign_TWM",db:15,c:162.17},{n:"PMax Shopping_TWM",db:100,c:429.12},{n:"Brand_TWM",db:20,c:91.28},{n:"Display Remarketing",db:5,c:42.95},{n:"Shopping Fasteners_TWM",db:10,c:17.29}]},
 {name:"COMC",campaigns:[{n:"COMC Main",db:14,c:171.89},{n:"PMax",db:20,c:234.65}]},
 {name:"Monroe Florist",campaigns:[{n:"Cities & Zips (TWM)",db:30,c:168.88},{n:"Monroe (TWM)",db:35,c:299.98},{n:"PMax",db:40,c:343.48}]},
 {name:"Zeurcher Law",campaigns:[{n:"Family Law + Divorce (TWM)",db:40,c:535.33}]},
-{name:"Murrieta VIP Florist",campaigns:[{n:"Cities & Zips (TWM)",db:30,c:164.26},{n:"Murrieta (TWM)",db:25,c:147.53},{n:"PMax (TWM)",db:25,c:267.30}]},
-{name:"Wild Doves Floristry",campaigns:[{n:"Wedding Florist - TWM",db:5,c:58.00}]},
+{name:"Wild Doves Floristry",campaigns:[{n:"Wedding Florist - TWM",db:5,c:58}]},
 {name:"Nancy's Floral",campaigns:[{n:"PMax (TWM)",db:30,c:365.01},{n:"Cities & Zips (TWM)",db:36,c:394.88},{n:"Gresham OR (TWM)",db:40,c:451.21},{n:"Brand (TWM)",db:5,c:58.58}]},
-{name:"Anaheim Hills",campaigns:[{n:"PMax (TWM)",db:40,c:354.32},{n:"Cities & Zips (TWM)",db:15,c:125.09},{n:"Anaheim Hills (TWM)",db:35,c:316.03},{n:"Cities_USA (TWM)",db:5,c:61.81}]},
-{name:"A Classic Bloom",campaigns:[{n:"[src] Brand (tIMP)",db:5,c:14.70},{n:"[src] Cities (tCPA)",db:40,c:304.00},{n:"[src] Hospital (tCPA)",db:10,c:92.43},{n:"[pmax] Florist (tMax CPA)",db:40,c:413.13},{n:"[src] Flowers_Generic (tCPA)",db:30,c:352.10}]},
+{name:"A Classic Bloom",campaigns:[{n:"[src] Brand (tIMP)",db:5,c:14.7},{n:"[src] Cities (tCPA)",db:40,c:304},{n:"[src] Hospital (tCPA)",db:10,c:92.43},{n:"[pmax] Florist (tMax CPA)",db:40,c:413.13},{n:"[src] Flowers_Generic (tCPA)",db:30,c:352.1}]},
 {name:"Blanca Floral",campaigns:[{n:"Brand TWM",db:10,c:65.87},{n:"Scottsdale TWM",db:30,c:332.24},{n:"Cities (Other) TWM",db:40,c:200.42},{n:"Pmax (TWM)",db:20,c:211.23}]},
-{name:"Williams Portland",campaigns:[{n:"Cities + Zips (TWM)",db:850,c:4361.65},{n:"PMax (TWM)",db:175,c:2968.67},{n:"Flowers (TWM)",db:25,c:289.38},{n:"Brand (TWM)",db:20,c:43.27},{n:"Cities USA (TWM)",db:66,c:550.28},{n:"Portland (TWM)",db:300,c:2611.59}]},
-{name:"Five Keys",campaigns:[{n:"HOA Management - TWM",db:49,c:346.03},{n:"Conquest - TWM",db:9,c:113.11}]},
-{name:"Pflorist",campaigns:[{n:"Brand (TWM)",db:110,c:907.28},{n:"PMax (TWM)",db:140,c:1567.58},{n:"Cities (TWM)",db:300,c:697.21},{n:"Flowers (TWM)",db:65,c:461.86},{n:"Top Cities (TWM)",db:400,c:1611.94},{n:"Cities USA (TWM)",db:275,c:2581.82}]},
-{name:"Karen's",campaigns:[{n:"Oakville",db:200,c:960.80},{n:"Mississauga",db:300,c:899.55},{n:"Brampton",db:275,c:522.14},{n:"Burlington",db:300,c:1414.59},{n:"MILTON",db:500,c:826.97},{n:"Flower Delivery (TWM)",db:250,c:331.28},{n:"Toronto-World-Wide (TWM)",db:200,c:71.67},{n:"PMax Store Visits (TWM)",db:250,c:484.91},{n:"PMax Main Holiday (TWM)",db:750,c:3075.10},{n:"Brand (TWM)",db:50,c:556.49},{n:"Cities (TWM)",db:1800,c:12922.83},{n:"Top Cities (TWM)",db:1700,c:5966.49},{n:"Toronto (TWM)",db:500,c:919.13},{n:"Flowers (TWM)",db:200,c:1931.70},{n:"Cities Canada (TWM)",db:460,c:4391.59},{n:"Dynamic Remarketing (TWM)",db:10,c:116.49},{n:"PMax Gift Basket (TWM)",db:75,c:682.97}]},
-{name:"TeamBuildr",campaigns:[{n:"Display Custom Audiences (TWM)",db:45,c:456.23},{n:"Strength (TWM)",db:25,c:270.44},{n:"AMS (TWM)",db:5,c:56.84},{n:"Brand (TWM)",db:5,c:58.99},{n:"PMax (TWM)",db:50,c:606.69}]},
-{name:"Champion Propane",campaigns:[{n:"Branded (TWM)",db:30,c:69.01},{n:"Residential - TWM",db:165,c:1600.28},{n:"Tank Size (10mi.) TWM",db:20,c:4.78}]},
+{name:"Williams Portland",campaigns:[{n:"Cities + Zips (TWM)",db:850,c:4366.36},{n:"PMax (TWM)",db:175,c:2973.06},{n:"Flowers (TWM)",db:25,c:289.38},{n:"Brand (TWM)",db:20,c:43.27},{n:"Cities USA (TWM)",db:66,c:550.28},{n:"Portland (TWM)",db:300,c:2611.59}]},
+{name:"Karen's",campaigns:[{n:"Oakville",db:200,c:968.19},{n:"Mississauga",db:300,c:909.2},{n:"Brampton",db:275,c:522.14},{n:"Burlington",db:300,c:1414.59},{n:"MILTON",db:500,c:880.68},{n:"Flower Delivery (Old)",db:250,c:331.28},{n:"Toronto-World-Wide (Old)",db:200,c:71.67},{n:"PMax Store Visits (Old)",db:250,c:485.74},{n:"PMax Main+Holiday (Old)",db:750,c:3080.67},{n:"Brand (TWM)",db:50,c:556.49},{n:"Cities (TWM)",db:1800,c:12931.92},{n:"Top Cities (TWM)",db:1700,c:5978.65},{n:"Toronto (TWM)",db:500,c:921.84},{n:"Flowers (TWM)",db:200,c:1931.7},{n:"Cities Canada Excl Local (TWM)",db:460,c:4396.67},{n:"Dynamic Remarketing (TWM)",db:10,c:116.49},{n:"PMax Gift Basket (TWM)",db:75,c:683.04}]},
+{name:"TeamBuildr",campaigns:[{n:"Display Custom Audiences (TWM)",db:45,c:458.54},{n:"Strength (TWM)",db:25,c:270.44},{n:"AMS (TWM)",db:5,c:56.84},{n:"Brand (TWM)",db:5,c:58.99},{n:"PMax (TWM)",db:50,c:606.69}]},
 {name:"Dave Fox",campaigns:[{n:"Kitchen",db:5,c:46.58},{n:"Room Addition",db:5,c:53.59},{n:"Basement",db:5,c:22.27},{n:"Home Remodeling",db:82,c:662.57}]},
 {name:"AW Law",campaigns:[{n:"College-Student Ohio_TWM",db:70,c:217.51},{n:"Special Education Ohio_TWM",db:12,c:135.46},{n:"School/Education Ohio_TWM",db:70,c:597.38},{n:"Remarketing_Ohio_TWM",db:2,c:23.64},{n:"School/Education_MICH_TWM",db:30,c:343.05},{n:"College-Student Penn_TWM",db:18,c:73.41},{n:"School/Education Penn_TWM",db:25,c:227.36},{n:"Remarketing_Michigan_TWM",db:2,c:23.99},{n:"Remarketing_Penn_TWM",db:3,c:35.65}]},
-{name:"Halls Flower",campaigns:[{n:"Brand_TWM",db:15,c:173.16},{n:"Cities_TWM",db:120,c:1326.26},{n:"Florist_TWM",db:20,c:218.74},{n:"Garden Center_TWM",db:14,c:191.74},{n:"PMax_TWM",db:100,c:953.93}]},
+{name:"Halls Flower",campaigns:[{n:"Brand_TWM",db:15,c:173.16},{n:"Cities_TWM",db:120,c:1326.26},{n:"Florist_TWM",db:20,c:218.74},{n:"Garden Center_TWM",db:14,c:191.74},{n:"PMax_TWM",db:100,c:956.11}]},
 {name:"Light Up Columbus",campaigns:[{n:"Commercial (TWM)",db:10,c:115.59},{n:"Lighting Company (TWM)",db:10,c:113.67},{n:"PMax_TWM",db:25,c:314.56}]},
-{name:"Locksets Only",campaigns:[{n:"Search - Brand",db:15,c:61.24},{n:"Display Campaign",db:5,c:56.12},{n:"PMax Shopping",db:90,c:476.06}]},
-{name:"Longmont Florist",campaigns:[{n:"Longmont (TWM)",db:180,c:1127.06},{n:"Flowers (TWM)",db:15,c:15.65},{n:"Cities & Zips (TWM)",db:130,c:914.81},{n:"Pmax",db:80,c:283.06},{n:"Branded (TWM)",db:75,c:692.38},{n:"Cities USA (TWM)",db:160,c:1003.57}]},
-{name:"Williams Flowers",campaigns:[{n:"Cities (TWM)",db:1100,c:6983.55},{n:"Florist + Flower Delivery (TWM)",db:100,c:670.53},{n:"Brand (TWM)",db:75,c:238.67},{n:"Remarketing (TWM)",db:15,c:152.42},{n:"Neighborhoods (TWM)",db:1000,c:5403.23},{n:"PMax (TWM)",db:100,c:1752.52},{n:"Cities_USA (TWM)",db:1300,c:9165.02}]},
-{name:"Rockcastle",campaigns:[{n:"Brand TWM",db:75,c:439.46},{n:"Flowers TWM",db:50,c:521.37},{n:"Rochester (TWM)",db:300,c:1397.62},{n:"Cities (TWM)",db:750,c:1541.53},{n:"PMax (TWM)",db:175,c:1326.21},{n:"Cities_USA (TWM)",db:420,c:2864.87},{n:"Dynamic Remarketing (TWM)",db:5,c:59.41}]},
-{name:"Dotties Flowers",campaigns:[{n:"Cities (SFV) TWM",db:1400,c:9390.83},{n:"Brand TWM",db:125,c:1249.47},{n:"Flowers TWM",db:150,c:201.95},{n:"Los Angeles TWM",db:425,c:4489.87},{n:"PMax (TWM)",db:300,c:1944.96},{n:"Cities (non-SFV) TWM",db:800,c:4238.60},{n:"Cities USA TWM",db:870,c:9771.99},{n:"Dynamic Remarketing_TWM",db:10,c:93.82}]},
-{name:"4 Seasons",campaigns:[{n:"Brand",db:20,c:231.79},{n:"San Diego (TWM)",db:12,c:134.03},{n:"Cities (TWM)",db:150,c:1467.46},{n:"Neighborhoods (TWM)",db:25,c:298.69},{n:"Pmax",db:45,c:591.94},{n:"Dynamic Remarketing (TWM)",db:2,c:15.72}]},
-{name:"Blooming Days",campaigns:[{n:"Cities (TWM)",db:12,c:96.43},{n:"PMax + Holiday",db:40,c:473.42},{n:"Brand (TWM)",db:5,c:56.13},{n:"Sympathy (TWM)",db:10,c:91.08}]},
-{name:"Hody's",campaigns:[{n:"Flowers (TWM)",db:15,c:163.78},{n:"Nashville (TWM)",db:80,c:165.32},{n:"Cities (TWM)",db:60,c:493.65},{n:"Cities USA (TWM)",db:70,c:555.53},{n:"Brand (TWM)",db:20,c:226.68},{n:"PMax (TWM)",db:35,c:375.54}]},
-{name:"JCC",campaigns:[{n:"New Albany (TWM)",db:18,c:126.74},{n:"Worthington (TWM)",db:18,c:124.24}]},
-{name:"WorthPoint",campaigns:[{n:"Remarketing",db:10,c:117.04},{n:"Top Converting KWs Organic",db:335,c:3156.25},{n:"Top Non-Brand",db:280,c:3140.52},{n:"Brand",db:65,c:442.59},{n:"Display",db:325,c:4009.41},{n:"Worthopedia",db:345,c:3852.55},{n:"Dictionary_Dynamic",db:55,c:96.30}]},
-{name:"Fairfax",campaigns:[{n:"Primary Surrogates (AI Max)",db:440,c:4075.46},{n:"DMV (MD/VA/DC) (AI Max)",db:150,c:1140.98}]},
+{name:"Locksets Only",campaigns:[{n:"Search - Brand",db:15,c:61.24},{n:"Display Campaign",db:5,c:56.28},{n:"PMax: Shopping Campaign",db:90,c:476.71}]},
+{name:"Williams Flowers",campaigns:[{n:"Cities (TWM)",db:1100,c:7009.51},{n:"Florist + Flower Delivery (TWM)",db:100,c:670.87},{n:"Brand (TWM)",db:75,c:238.67},{n:"Remarketing (TWM)",db:15,c:152.42},{n:"Neighborhoods (TWM)",db:1000,c:5418.73},{n:"PMax (TWM)",db:100,c:1754.67},{n:"Cities_USA (TWM)",db:1300,c:9198.71}]},
+{name:"Dotties Flowers",campaigns:[{n:"Cities (SFV) TWM",db:1400,c:9449.3},{n:"Brand TWM",db:125,c:1256.74},{n:"Flowers TWM",db:150,c:201.95},{n:"Los Angeles TWM",db:425,c:4508.97},{n:"PMax (TWM)",db:300,c:1998.19},{n:"Cities (non-SFV) TWM",db:800,c:4242.17},{n:"Cities USA TWM",db:870,c:9771.99},{n:"Dynamic Remarketing_TWM",db:10,c:93.94}]},
+{name:"4 Seasons",campaigns:[{n:"Brand (NB Geotarget)",db:20,c:231.79},{n:"San Diego (TWM)",db:12,c:134.03},{n:"Cities (TWM)",db:150,c:1467.46},{n:"Neighborhoods (TWM)",db:25,c:298.69},{n:"Pmax",db:45,c:586.01},{n:"Dynamic Remarketing (TWM)",db:2,c:15.72}]},
+{name:"Blooming Days",campaigns:[{n:"Cities (TWM)",db:12,c:96.43},{n:"PMax + PMax Holiday",db:40,c:473.43},{n:"Brand (TWM)",db:5,c:56.13},{n:"Sympathy (TWM)",db:10,c:91.08}]},
+{name:"Hody's",campaigns:[{n:"Flowers (TWM)",db:15,c:164.88},{n:"Nashville (TWM)",db:80,c:165.32},{n:"Cities (TWM)",db:60,c:506.12},{n:"Cities USA (TWM)",db:70,c:555.53},{n:"Brand (TWM)",db:20,c:226.68},{n:"PMax (TWM)",db:35,c:375.54}]},
+{name:"WorthPoint",campaigns:[{n:"Remarketing",db:10,c:117.16},{n:"Top Converting KWs Organic",db:335,c:3178.66},{n:"Top Non-Brand",db:280,c:3140.52},{n:"Brand",db:65,c:442.59},{n:"Display",db:325,c:4009.78},{n:"Worthopedia",db:345,c:3852.55},{n:"Dictionary_Dynamic",db:55,c:96.31}]},
+{name:"All A Bloom",campaigns:[{n:"Brand TWM",db:25,c:200.7},{n:"Cities TWM",db:500,c:4212.54},{n:"Kansas City TWM",db:40,c:457},{n:"Flowers TWM",db:50,c:291.55},{n:"PMax-TWM",db:45,c:677.84}]}
 ];
-
-let totalSpend=0,totalMonthly=0,rows=[];
-accounts.forEach(a=>{
-  let db=0,sp=0;
-  a.campaigns.forEach(c=>{db+=c.db;sp+=c.c});
-  let monthly=db*DAYS_IN_MONTH;
-  let expected=monthly*EXPECTED_PCT;
-  let pct=expected>0?(sp/expected*100):0;
-  totalSpend+=sp;totalMonthly+=monthly;
-  rows.push({name:a.name,db,monthly,sp,expected,pct,campaigns:a.campaigns});
-});
-
-rows.sort((a,b)=>b.sp-a.sp);
-
-document.getElementById('totalSpend').textContent='$'+totalSpend.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0});
-document.getElementById('totalBudget').textContent='$'+totalMonthly.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0});
-let overallPct=totalMonthly>0?(totalSpend/(totalMonthly*EXPECTED_PCT)*100):0;
-let opEl=document.getElementById('overallPace');
-opEl.textContent=overallPct.toFixed(1)+'%';
-opEl.className='value '+(overallPct>=90&&overallPct<=110?'green':overallPct>110?'red':'yellow');
-document.getElementById('totalAccounts').textContent=accounts.length;
-
-const tbody=document.querySelector('#pacingTable tbody');
-rows.forEach((r,i)=>{
-  let cls=r.pct>=90&&r.pct<=110?'status-on':r.pct>110?'status-over':'status-under';
-  let status=r.pct>=90&&r.pct<=110?'On Pace':r.pct>110?'Over Pacing':'Under Pacing';
-  let barColor=r.pct>=90&&r.pct<=110?'#4ade80':r.pct>110?'#f87171':'#fbbf24';
-  let barW=Math.min(r.pct,150);
-  let tr=document.createElement('tr');
-  tr.style.cursor='pointer';
-  tr.innerHTML=`<td><strong>${r.name}</strong> <span class="expand-btn" id="btn${i}">[+]</span></td><td class="right">$${r.db.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0})}</td><td class="right">$${r.monthly.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0})}</td><td class="right">$${r.sp.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="right">$${r.expected.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0})}</td><td><div class="pace-bar"><div class="pace-fill" style="width:${barW}%;background:${barColor}"></div></div>${r.pct.toFixed(1)}%</td><td class="${cls}">${status}</td>`;
-  tr.onclick=()=>{
-    let shown=document.querySelectorAll('.cg'+i);
-    let isShown=shown.length>0&&shown[0].classList.contains('show');
-    shown.forEach(el=>el.classList.toggle('show'));
-    document.getElementById('btn'+i).textContent=isShown?'[+]':'[-]';
-  };
-  tbody.appendChild(tr);
-  r.campaigns.forEach(c=>{
-    let cMonthly=c.db*DAYS_IN_MONTH;
-    let cExpected=cMonthly*EXPECTED_PCT;
-    let cPct=cExpected>0?(c.c/cExpected*100):0;
-    let cCls=cPct>=90&&cPct<=110?'status-on':cPct>110?'status-over':'status-under';
-    let cStatus=cPct>=90&&cPct<=110?'On Pace':cPct>110?'Over Pacing':'Under Pacing';
-    let cBarColor=cPct>=90&&cPct<=110?'#4ade80':cPct>110?'#f87171':'#fbbf24';
-    let cBarW=Math.min(cPct,150);
-    let ctr=document.createElement('tr');
-    ctr.className='campaign-row cg'+i;
-    ctr.innerHTML=`<td>${c.n}</td><td class="right">$${c.db.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0})}</td><td class="right">$${cMonthly.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0})}</td><td class="right">$${c.c.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="right">$${cExpected.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0})}</td><td><div class="pace-bar"><div class="pace-fill" style="width:${cBarW}%;background:${cBarColor}"></div></div>${cPct.toFixed(1)}%</td><td class="${cCls}">${cStatus}</td>`;
-    tbody.appendChild(ctr);
-  });
-});
+function fmt(v){return'$'+v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function paceColor(p){return p>=90&&p<=110?'green':p>=75&&p<=125?'yellow':'red'}
+function paceColorClass(p){return p>=90&&p<=110?'green-fill':p>=75&&p<=125?'yellow-fill':'red-fill'}
+let totalDB=0,totalSpend=0,onTrack=0,over=0,under=0;
+accounts.forEach(a=>{let adb=0,asp=0;a.campaigns.forEach(c=>{adb+=c.db;asp+=c.c});a.totalDB=adb;a.totalSpend=asp;a.monthlyBudget=adb*DAYS;a.expected=a.monthlyBudget*EP;a.pacing=a.expected>0?(asp/a.expected)*100:0;totalDB+=adb;totalSpend+=asp;if(a.pacing>=90&&a.pacing<=110)onTrack++;else if(a.pacing>110)over++;else under++});
+const totalMonthly=totalDB*DAYS,totalExpected=totalMonthly*EP,totalPacing=totalExpected>0?(totalSpend/totalExpected)*100:0;
+document.getElementById('summary').innerHTML=`<div class="card"><div class="label">Total MTD Spend</div><div class="value blue">${fmt(totalSpend)}</div></div><div class="card"><div class="label">Total Mo. Budget</div><div class="value">${fmt(totalMonthly)}</div></div><div class="card"><div class="label">Overall Pacing</div><div class="value ${paceColor(totalPacing)}">${totalPacing.toFixed(1)}%</div></div><div class="card"><div class="label">On Track</div><div class="value green">${onTrack}</div></div><div class="card"><div class="label">Over</div><div class="value red">${over}</div></div><div class="card"><div class="label">Under</div><div class="value yellow">${under}</div></div>`;
+let sortCol=-1,sortAsc=true;
+function render(){const tb=document.getElementById('tbody');tb.innerHTML='';const sorted=[...accounts];if(sortCol>=0){sorted.sort((a,b)=>{let va,vb;switch(sortCol){case 0:va=a.name.toLowerCase();vb=b.name.toLowerCase();return sortAsc?va.localeCompare(vb):vb.localeCompare(va);case 1:va=a.totalDB;vb=b.totalDB;break;case 2:va=a.monthlyBudget;vb=b.monthlyBudget;break;case 3:va=a.totalSpend;vb=b.totalSpend;break;case 4:va=a.expected;vb=b.expected;break;case 5:va=a.pacing;vb=b.pacing;break}return sortAsc?va-vb:vb-va})}sorted.forEach((a,i)=>{const pc=paceColor(a.pacing),fc=paceColorClass(a.pacing),pw=Math.min(a.pacing,200)/200*100;const tr=document.createElement('tr');tr.className='account-row';tr.innerHTML=`<td><span class="arrow" id="arr${i}">&#9654;</span>${a.name}</td><td class="right">${fmt(a.totalDB)}/day</td><td class="right">${fmt(a.monthlyBudget)}</td><td class="right">${fmt(a.totalSpend)}</td><td class="right">${fmt(a.expected)}</td><td><div class="pace-cell"><div class="pace-bar"><div class="pace-fill ${fc}" style="width:${pw}%"></div></div><span class="pace-pct" style="color:var(--c)">${a.pacing.toFixed(1)}%</span></div></td>`;tr.querySelector('.pace-pct').style.color=pc==='green'?'#4ade80':pc==='yellow'?'#facc15':'#f87171';tr.onclick=()=>{const arrow=document.getElementById('arr'+i);const open=arrow.classList.toggle('open');document.querySelectorAll('.camp-'+i).forEach(r=>r.style.display=open?'table-row':'none')};tb.appendChild(tr);a.campaigns.forEach(c=>{const cmb=c.db*DAYS,cex=cmb*EP,cp=cex>0?(c.c/cex)*100:0,cpc=paceColor(cp),cfc=paceColorClass(cp),cpw=Math.min(cp,200)/200*100;const cr=document.createElement('tr');cr.className='campaign-row camp-'+i;cr.style.display='none';cr.innerHTML=`<td>${c.n}</td><td class="right">${fmt(c.db)}/day</td><td class="right">${fmt(cmb)}</td><td class="right">${fmt(c.c)}</td><td class="right">${fmt(cex)}</td><td><div class="pace-cell"><div class="pace-bar"><div class="pace-fill ${cfc}" style="width:${cpw}%"></div></div><span class="pace-pct">${cp.toFixed(1)}%</span></div></td>`;cr.querySelector('.pace-pct').style.color=cpc==='green'?'#4ade80':cpc==='yellow'?'#facc15':'#f87171';tb.appendChild(cr)})})}
+function sortTable(col){if(sortCol===col)sortAsc=!sortAsc;else{sortCol=col;sortAsc=col===0}render()}
+render();
 </script>
 </body>
 </html>
